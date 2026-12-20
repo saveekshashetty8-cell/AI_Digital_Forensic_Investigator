@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Register - AI Digital Forensic Investigator{% endblock %}
+{% block content %}
+<div class="card auth-card">
+  <h2>Create Account</h2>
+  <form method="POST">
+    <label>Full Name</label>
+    <input type="text" name="name" required placeholder="Saveeksha Shetty" />
+    <label>Email Address</label>
+    <input type="email" name="email" required placeholder="you@example.com" />
+    <label>Phone Number (optional)</label>
+    <input type="text" name="phone" placeholder="+91 9XXXXXXXXX" />
+    <label>Account Role</label>
+    <select name="role">
+      <option value="user">User (Scan & Report Messages)</option>
+      <option value="guardian">Guardian (View Permitted Messages)</option>
+    </select>
+    <label>Trusted Guardian Email (optional, for Users)</label>
+    <input type="email" name="guardian_email" placeholder="guardian@example.com" />
+    <label>Password</label>
+    <input type="password" name="password" required minlength="6" placeholder="Minimum 6 characters" />
+    <button type="submit" class="btn" style="width:100%;">Register</button>
+  </form>
+  <p style="margin-top:1rem; font-size:0.9rem; text-align:center;">
+    Already have an account? <a href="{{ url_for('login') }}">Login</a>
+  </p>
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Guardian Portal - AI Digital Forensic Investigator{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Guardian Portal</h2>
+  <p class="muted">Showing only messages that users have explicitly granted you permission to view.</p>
+  {% if scans %}
+  <table>
+    <thead>
+      <tr>
+        <th>From User</th>
+        <th>Message Preview</th>
+        <th>Risk</th>
+        <th>Date</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in scans %}
+      <tr>
+        <td>{{ s['owner_name'] }}<br><span class="muted">{{ s['owner_email'] }}</span></td>
+        <td>{{ s['original_content'][:60] }}{% if s['original_content']|length > 60 %}...{% endif %}</td>
+        <td><span class="badge badge-{{ s['risk_level'].split()[0].lower() }}">{{ s['risk_level'] }} ({{ s['risk_score'] }})</span></td>
+        <td>{{ s['created_at'] }}</td>
+        <td><a href="{{ url_for('view_result', scan_id=s['id']) }}">Inspect</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="muted">No messages have been shared with your email ({{ session.get('email') }}) yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

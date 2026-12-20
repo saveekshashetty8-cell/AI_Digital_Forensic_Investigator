@@ -1,0 +1,10 @@
+# Secrets & local data
+.env
+forensic.db
+*.db
+__pycache__/
+*.pyc
+uploads/
+reports/
+*.zip
+venv/

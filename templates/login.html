@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Login - AI Digital Forensic Investigator{% endblock %}
+{% block content %}
+<div class="card auth-card">
+  <h2>Sign In</h2>
+  <p class="muted">Access scam analysis, multilingual voice explanations, and reports.</p>
+  <form method="POST">
+    <label>Email Address</label>
+    <input type="email" name="email" required placeholder="you@example.com" />
+    <label>Password</label>
+    <input type="password" name="password" required placeholder="Enter your password" />
+    <button type="submit" class="btn" style="width:100%;">Login</button>
+  </form>
+  <div style="display:flex; justify-content:space-between; margin-top:1rem; font-size:0.9rem;">
+    <a href="{{ url_for('forgot_password') }}">Forgot Password?</a>
+    <a href="{{ url_for('register') }}">Create Account</a>
+  </div>
+</div>
+{% endblock %}

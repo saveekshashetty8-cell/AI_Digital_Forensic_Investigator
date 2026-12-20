@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - AI Digital Forensic Investigator{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Analyze Suspicious Message, URL, or Screenshot</h2>
+  <div class="tabs">
+    <button type="button" class="tab-btn active" onclick="switchTab('tab-text', this)">Paste Message</button>
+    <button type="button" class="tab-btn" onclick="switchTab('tab-url', this)">Paste URL</button>
+    <button type="button" class="tab-btn" onclick="switchTab('tab-img', this)">Upload Screenshot</button>
+  </div>
+
+  <div id="tab-text" class="tab-panel active">
+    <form method="POST" action="{{ url_for('analyze') }}">
+      <input type="hidden" name="input_type" value="text" />
+      <label>Paste suspicious SMS / WhatsApp message</label>
+      <textarea name="content" required placeholder="Example: URGENT! Your account may be blocked today. Share your OTP now or click http://bit.ly/verify-kyc"></textarea>
+      <button type="submit" class="btn">Analyze Message</button>
+    </form>
+  </div>
+
+  <div id="tab-url" class="tab-panel">
+    <form method="POST" action="{{ url_for('analyze') }}">
+      <input type="hidden" name="input_type" value="url" />
+      <label>Paste suspicious link / URL</label>
+      <input type="text" name="content" required placeholder="https://example-kyc-update.xyz/login" />
+      <button type="submit" class="btn">Check URL</button>
+    </form>
+  </div>
+
+  <div id="tab-img" class="tab-panel">
+    <form method="POST" action="{{ url_for('analyze') }}" enctype="multipart/form-data">
+      <input type="hidden" name="input_type" value="image" />
+      <label>Upload screenshot of suspicious message (PNG, JPG, WEBP)</label>
+      <input type="file" name="image_file" accept="image/*" required />
+      <button type="submit" class="btn">Extract Text & Analyze</button>
+    </form>
+    <p class="muted" style="margin-top:0.5rem;">Uses OCR (Tesseract) when installed on your machine.</p>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Trusted Guardian Settings</h3>
+  <p class="muted">Your guardian can <strong>only</strong> see messages you explicitly grant permission for.</p>
+  <form method="POST" action="{{ url_for('update_guardian') }}" style="display:flex; gap:0.6rem; flex-wrap:wrap; align-items:flex-end;">
+    <div style="flex:1; min-width:220px;">
+      <label>Guardian Email</label>
+      <input type="email" name="guardian_email" value="{{ user['linked_guardian_email'] or '' }}" placeholder="guardian@example.com" />
+    </div>
+    <button type="submit" class="btn btn-secondary">Save Guardian</button>
+  </form>
+</div>
+
+<div class="card">
+  <h3>Recent Analyses</h3>
+  {% if scans %}
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Type</th>
+        <th>Preview</th>
+        <th>Risk</th>
+        <th>Guardian</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in scans %}
+      <tr>
+        <td>#{{ s['id'] }}</td>
+        <td>{{ s['input_type'].upper() }}</td>
+        <td>{{ s['original_content'][:50] }}{% if s['original_content']|length > 50 %}...{% endif %}</td>
+        <td>
+          <span class="badge badge-{{ s['risk_level'].split()[0].lower() }}">{{ s['risk_level'] }} ({{ s['risk_score'] }})</span>
+        </td>
+        <td>{{ 'Shared' if s['shared_with_guardian'] else 'Private' }}</td>
+        <td><a href="{{ url_for('view_result', scan_id=s['id']) }}">View</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="muted">No scans yet. Paste a message, URL, or screenshot above to begin.</p>
+  {% endif %}
+</div>
+{% endblock %}

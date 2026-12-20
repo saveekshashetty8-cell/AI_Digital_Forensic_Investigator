@@ -1,0 +1,9 @@
+Flask
+Werkzeug
+Pillow
+pytesseract
+gTTS
+reportlab
+python-dotenv
+scikit-learn
+joblib

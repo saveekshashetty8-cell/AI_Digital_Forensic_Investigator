@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Analysis Result #{{ scan['id'] }}{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="risk-box">
+    <div>
+      <h2>Forensic Result #DFI-{{ '%05d'|format(scan['id']) }}</h2>
+      <span class="muted">Input Type: {{ scan['input_type'].upper() }} &bull; {{ scan['created_at'] }}</span>
+    </div>
+    <div>
+      <span class="badge badge-{{ scan['risk_level'].split()[0].lower() }}" style="font-size:1rem; padding:0.5rem 1rem;">
+        {{ scan['risk_level'] }} — {{ scan['risk_score'] }}/100
+      </span>
+    </div>
+  </div>
+
+  <h3>Analyzed Content</h3>
+  <div class="explanation-box">{{ scan['original_content'] }}</div>
+
+  <h3 style="margin-top:1.2rem;">Explanation in 6 Languages &amp; Voice Assistance</h3>
+  <div class="lang-bar">
+    <button type="button" class="tab-btn lang-btn active" onclick="selectLanguage('en', this)">English</button>
+    <button type="button" class="tab-btn lang-btn" onclick="selectLanguage('kn', this)">ಕನ್ನಡ (Kannada)</button>
+    <button type="button" class="tab-btn lang-btn" onclick="selectLanguage('ta', this)">தமிழ் (Tamil)</button>
+    <button type="button" class="tab-btn lang-btn" onclick="selectLanguage('te', this)">తెలుగు (Telugu)</button>
+    <button type="button" class="tab-btn lang-btn" onclick="selectLanguage('hi', this)">हिन्दी (Hindi)</button>
+    <button type="button" class="tab-btn lang-btn" onclick="selectLanguage('tcy', this)">ತುಳು (Tulu)</button>
+  </div>
+  <div id="explanation-text" class="explanation-box" data-lang="en">{{ scan['explanation_en'] }}</div>
+
+  <div class="actions-row" style="align-items:center;">
+    <button type="button" class="btn" onclick="readAloud()">🔊 Listen / Read Aloud</button>
+    <span id="tts-status" class="muted"></span>
+  </div>
+  <audio id="tts-audio" controls style="display:none; width:100%; margin-top:0.6rem;"></audio>
+
+  <h3 style="margin-top:1.2rem;">Detected Red Flags</h3>
+  {% if scan['signal_details_list'] %}
+    <ul style="margin-left:1.2rem; color:#e2e8f0;">
+      {% for item in scan['signal_details_list'] %}
+        <li>{{ item }}</li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">No suspicious red flags detected.</p>
+  {% endif %}
+
+  <div class="actions-row">
+    <a class="btn btn-success" href="{{ url_for('download_report', scan_id=scan['id']) }}">📄 Download PDF Report</a>
+  </div>
+
+  {% if is_owner %}
+  <hr style="border:0; border-top:1px solid var(--border); margin:1.5rem 0;" />
+  <h3>Guardian Permission</h3>
+  <p class="muted">
+    {% if scan['shared_with_guardian'] %}
+      Status: <strong>Allowed</strong> — Your guardian ({{ scan['guardian_email'] }}) can view this message.
+    {% else %}
+      Status: <strong>Private</strong> — Only you can view this message.
+    {% endif %}
+  </p>
+  <form method="POST" action="{{ url_for('toggle_guardian_share', scan_id=scan['id']) }}">
+    {% if scan['shared_with_guardian'] %}
+      <button type="submit" class="btn btn-danger">Revoke Guardian Permission</button>
+    {% else %}
+      <button type="submit" class="btn btn-success">Allow Guardian to View Message</button>
+    {% endif %}
+  </form>
+  {% endif %}
+</div>
+
+<script>
+  window.EXPLANATIONS = {
+    en: {{ scan['explanation_en']|tojson }},
+    kn: {{ scan['explanation_kn']|tojson }},
+    ta: {{ scan['explanation_ta']|tojson }},
+    te: {{ scan['explanation_te']|tojson }},
+    hi: {{ scan['explanation_hi']|tojson }},
+    tcy: {{ scan['explanation_tcy']|tojson }}
+  };
+</script>
+{% endblock %}
